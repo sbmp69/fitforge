@@ -1,11 +1,13 @@
 import 'package:flutter/material.dart';
+import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
 import '../../core/theme.dart';
 import '../../services/subscription_service.dart';
 
 
 class PaywallScreen extends StatefulWidget {
-  const PaywallScreen({super.key});
+  final bool fromOnboarding;
+  const PaywallScreen({super.key, this.fromOnboarding = false});
 
   @override
   State<PaywallScreen> createState() => _PaywallScreenState();
@@ -44,7 +46,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
     if (mounted) {
       setState(() => _isLoading = false);
       if (success) {
-        Navigator.of(context).pop(); // Go back after successful purchase
+        if (widget.fromOnboarding) {
+          context.go('/home');
+        } else {
+          Navigator.of(context).pop(); // Go back after successful purchase
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Welcome to FitForge PRO!'), backgroundColor: AppColors.primary),
         );
@@ -62,7 +68,11 @@ class _PaywallScreenState extends State<PaywallScreen> {
     if (mounted) {
       setState(() => _isLoading = false);
       if (success) {
-        Navigator.of(context).pop(); 
+        if (widget.fromOnboarding) {
+          context.go('/home');
+        } else {
+          Navigator.of(context).pop();
+        }
         ScaffoldMessenger.of(context).showSnackBar(
           const SnackBar(content: Text('Purchases restored successfully! Welcome back to PRO.'), backgroundColor: AppColors.primary),
         );
@@ -83,7 +93,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
         elevation: 0,
         leading: IconButton(
           icon: const Icon(Icons.close, color: AppColors.textHeader),
-          onPressed: () => Navigator.of(context).pop(),
+          onPressed: () {
+            if (widget.fromOnboarding) {
+              context.go('/home');
+            } else {
+              Navigator.of(context).pop();
+            }
+          },
         ),
       ),
       body: _isLoading 

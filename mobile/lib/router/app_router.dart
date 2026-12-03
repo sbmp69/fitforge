@@ -10,6 +10,7 @@ import '../screens/home/home_screen.dart';
 import '../screens/food_scanner/food_scanner_screen.dart';
 import '../screens/meals/meals_screen.dart';
 import '../screens/onboarding/onboarding_screen.dart';
+import '../screens/paywall/paywall_screen.dart';
 import '../screens/profile/profile_screen.dart';
 import '../screens/progress/progress_screen.dart';
 import '../screens/shell/main_shell.dart';
@@ -43,6 +44,7 @@ class AppRouter {
         GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
         GoRoute(path: '/signup', builder: (_, __) => const SignupScreen()),
         GoRoute(path: '/food-scanner', builder: (_, __) => const FoodScannerScreen()),
+        GoRoute(path: '/paywall', builder: (_, state) => PaywallScreen(fromOnboarding: state.extra == true)),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) => MainShell(navigationShell: navigationShell),
           branches: [

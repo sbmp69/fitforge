@@ -42,7 +42,7 @@ class _PhysiqueOnboardingScreenState extends State<PhysiqueOnboardingScreen> {
         dateOfBirth: _dateOfBirth ?? DateTime(2000, 1, 1),
         gender: _gender,
       );
-      if (mounted) context.go('/home');
+      if (mounted) context.go('/paywall', extra: true);
     } catch (e) {
       if (mounted) setState(() => _error = e.toString());
     } finally {
