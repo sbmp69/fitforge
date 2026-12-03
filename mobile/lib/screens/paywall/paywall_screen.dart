@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:go_router/go_router.dart';
 import 'package:purchases_flutter/purchases_flutter.dart';
+import 'package:supabase_flutter/supabase_flutter.dart';
 import '../../core/theme.dart';
 import '../../services/subscription_service.dart';
 
@@ -47,7 +48,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
       setState(() => _isLoading = false);
       if (success) {
         if (widget.fromOnboarding) {
-          context.go('/home');
+          final loggedIn = Supabase.instance.client.auth.currentSession != null;
+          context.go(loggedIn ? '/home' : '/signup');
         } else {
           Navigator.of(context).pop(); // Go back after successful purchase
         }
@@ -69,7 +71,8 @@ class _PaywallScreenState extends State<PaywallScreen> {
       setState(() => _isLoading = false);
       if (success) {
         if (widget.fromOnboarding) {
-          context.go('/home');
+          final loggedIn = Supabase.instance.client.auth.currentSession != null;
+          context.go(loggedIn ? '/home' : '/signup');
         } else {
           Navigator.of(context).pop();
         }
@@ -124,12 +127,17 @@ class _PaywallScreenState extends State<PaywallScreen> {
             const SizedBox(height: 48),
             if (_offerings != null && _offerings!.current != null)
               ..._offerings!.current!.availablePackages.map((package) {
+                final isMonthly = package.packageType == PackageType.monthly;
+                final introPrice = package.storeProduct.introductoryPrice?.priceString ?? '₹5';
+                final displayTitle = isMonthly
+                    ? '${package.storeProduct.title}\n3-Day Trial for $introPrice • Autopay'
+                    : package.storeProduct.title;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16.0),
                   child: _buildPriceButton(
                     context: context,
-                    title: package.storeProduct.title,
-                    price: package.storeProduct.priceString,
+                    title: displayTitle,
+                    price: isMonthly ? '$introPrice → ${package.storeProduct.priceString}' : package.storeProduct.priceString,
                     isPopular: package.packageType == PackageType.annual,
                     onTap: () => _purchasePackage(package),
                   ),

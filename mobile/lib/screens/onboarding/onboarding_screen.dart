@@ -188,7 +188,7 @@ class _OnboardingScreenState extends State<OnboardingScreen> {
       }
     } else {
       if (mounted) {
-        context.go('/signup');
+        context.go('/paywall', extra: true);
       }
     }
   }

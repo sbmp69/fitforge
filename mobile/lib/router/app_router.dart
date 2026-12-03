@@ -31,8 +31,8 @@ class AppRouter {
         final loc = state.matchedLocation;
 
         if (!onboarded && loc != '/onboarding') return '/onboarding';
-        if (onboarded && !loggedIn && !loc.startsWith('/login') && !loc.startsWith('/signup') && loc != '/onboarding') {
-          return '/login';
+        if (onboarded && !loggedIn && !loc.startsWith('/login') && !loc.startsWith('/signup') && loc != '/onboarding' && loc != '/paywall') {
+          return SubscriptionService.isPremium ? '/login' : '/paywall';
         }
         if (loggedIn && (loc == '/login' || loc == '/signup' || loc == '/')) {
           return SubscriptionService.isPremium ? '/home' : '/paywall';
