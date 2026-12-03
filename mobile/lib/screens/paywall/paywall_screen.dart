@@ -91,16 +91,13 @@ class _PaywallScreenState extends State<PaywallScreen> {
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        leading: IconButton(
-          icon: const Icon(Icons.close, color: AppColors.textHeader),
-          onPressed: () {
-            if (widget.fromOnboarding) {
-              context.go('/home');
-            } else {
-              Navigator.of(context).pop();
-            }
-          },
-        ),
+        automaticallyImplyLeading: false,
+        leading: widget.fromOnboarding
+            ? null
+            : IconButton(
+                icon: const Icon(Icons.close, color: AppColors.textHeader),
+                onPressed: () => Navigator.of(context).pop(),
+              ),
       ),
       body: _isLoading 
         ? const Center(child: CircularProgressIndicator(color: AppColors.primary))

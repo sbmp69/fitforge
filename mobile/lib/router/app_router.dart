@@ -3,6 +3,7 @@ import 'package:go_router/go_router.dart';
 import 'package:shared_preferences/shared_preferences.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 import '../core/constants.dart';
+import '../services/subscription_service.dart';
 import '../screens/auth/login_screen.dart';
 import '../screens/auth/signup_screen.dart';
 import '../screens/coach/coach_screen.dart';
@@ -34,7 +35,10 @@ class AppRouter {
           return '/login';
         }
         if (loggedIn && (loc == '/login' || loc == '/signup' || loc == '/')) {
-          return '/home';
+          return SubscriptionService.isPremium ? '/home' : '/paywall';
+        }
+        if (loggedIn && !SubscriptionService.isPremium && loc != '/paywall' && loc != '/onboarding') {
+          return '/paywall';
         }
         return null;
       },
@@ -44,7 +48,7 @@ class AppRouter {
         GoRoute(path: '/login', builder: (_, __) => const LoginScreen()),
         GoRoute(path: '/signup', builder: (_, __) => const SignupScreen()),
         GoRoute(path: '/food-scanner', builder: (_, __) => const FoodScannerScreen()),
-        GoRoute(path: '/paywall', builder: (_, state) => PaywallScreen(fromOnboarding: state.extra == true)),
+        GoRoute(path: '/paywall', builder: (_, state) => PaywallScreen(fromOnboarding: state.extra == true || !SubscriptionService.isPremium)),
         StatefulShellRoute.indexedStack(
           builder: (context, state, navigationShell) => MainShell(navigationShell: navigationShell),
           branches: [
