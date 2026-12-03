@@ -129,17 +129,28 @@ class _PaywallScreenState extends State<PaywallScreen> {
               ..._offerings!.current!.availablePackages.map((package) {
                 final isMonthly = package.packageType == PackageType.monthly;
                 final introPrice = package.storeProduct.introductoryPrice?.priceString ?? '₹5';
-                final displayTitle = isMonthly
-                    ? '${package.storeProduct.title}\n3-Day Trial for $introPrice • Autopay'
-                    : package.storeProduct.title;
                 return Padding(
                   padding: const EdgeInsets.only(bottom: 16.0),
-                  child: _buildPriceButton(
-                    context: context,
-                    title: displayTitle,
-                    price: isMonthly ? '$introPrice → ${package.storeProduct.priceString}' : package.storeProduct.priceString,
-                    isPopular: package.packageType == PackageType.annual,
-                    onTap: () => _purchasePackage(package),
+                  child: Column(
+                    crossAxisAlignment: CrossAxisAlignment.stretch,
+                    children: [
+                      _buildPriceButton(
+                        context: context,
+                        title: isMonthly ? 'Start 3-Day Trial' : 'Yearly Plan',
+                        price: isMonthly ? introPrice : '${package.storeProduct.priceString}/year',
+                        isPopular: package.packageType == PackageType.annual,
+                        onTap: () => _purchasePackage(package),
+                      ),
+                      if (isMonthly)
+                        Padding(
+                          padding: const EdgeInsets.only(top: 6.0),
+                          child: Text(
+                            'Then ${package.storeProduct.priceString}/month',
+                            textAlign: TextAlign.center,
+                            style: const TextStyle(color: AppColors.textSecondary, fontSize: 12),
+                          ),
+                        ),
+                    ],
                   ),
                 );
               }).toList()
