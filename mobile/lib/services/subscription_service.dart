@@ -10,6 +10,16 @@ class SubscriptionService {
   static bool _isPremium = false;
   static bool get isPremium => _isPremium;
 
+  static bool _isAnnual = false;
+  static bool get isAnnual => _isAnnual;
+
+  static void _syncEntitlement(CustomerInfo info) {
+    final ent = info.entitlements.all['premium'];
+    _isPremium = ent?.isActive == true;
+    final pid = (ent?.productIdentifier ?? '').toLowerCase();
+    _isAnnual = _isPremium && (pid.contains('year') || pid.contains('annual'));
+  }
+
   static Future<void> initialize() async {
     try {
       await Purchases.setLogLevel(LogLevel.debug);
@@ -34,7 +44,7 @@ class SubscriptionService {
   static Future<void> logIn(String userId) async {
     try {
       final logInResult = await Purchases.logIn(userId);
-      _isPremium = logInResult.customerInfo.entitlements.all['premium']?.isActive == true;
+      _syncEntitlement(logInResult.customerInfo);
     } catch (e) {
       debugPrint('Failed to log in to RevenueCat: $e');
     }
@@ -52,12 +62,7 @@ class SubscriptionService {
   static Future<void> updatePremiumStatus() async {
     try {
       CustomerInfo customerInfo = await Purchases.getCustomerInfo();
-      // "premium" is the default entitlement identifier in RevenueCat
-      if (customerInfo.entitlements.all['premium']?.isActive == true) {
-        _isPremium = true;
-      } else {
-        _isPremium = false;
-      }
+      _syncEntitlement(customerInfo);
     } catch (e) {
       debugPrint('Failed to get customer info: $e');
       _isPremium = false;
@@ -76,8 +81,8 @@ class SubscriptionService {
   static Future<bool> purchasePackage(Package package) async {
     try {
       final result = await Purchases.purchasePackage(package);
-      if (result.customerInfo.entitlements.all['premium']?.isActive == true) {
-        _isPremium = true;
+      _syncEntitlement(result.customerInfo);
+      if (_isPremium) {
         return true;
       }
     } catch (e) {

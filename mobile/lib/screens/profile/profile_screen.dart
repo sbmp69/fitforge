@@ -422,8 +422,8 @@ class _ProfileScreenState extends State<ProfileScreen> {
               children: [
                 const Text('Subscription', style: TextStyle(fontWeight: FontWeight.w600, color: AppColors.textHeader)),
                 const SizedBox(height: 8),
-                _PlanRow(name: 'Pro (3-day ₹5 trial)', price: '$cur$proPrice/mo', current: tier == 'PRO'),
-                _PlanRow(name: 'Pro+ (Annual)', price: '$cur$proYearlyPrice/yr', current: false),
+                _PlanRow(name: 'Pro (3-day ₹5 trial)', price: '$cur$proPrice/mo', current: tier == 'PRO' && !SubscriptionService.isAnnual),
+                _PlanRow(name: 'Pro+ (Annual)', price: '$cur$proYearlyPrice/yr', current: tier == 'PRO' && SubscriptionService.isAnnual),
                 const SizedBox(height: 16),
                 ElevatedButton(
                   onPressed: () => Navigator.of(context).push(MaterialPageRoute(builder: (_) => const PaywallScreen())),
